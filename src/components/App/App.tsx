@@ -10,6 +10,7 @@ import SearchBox from '../SearchBox/SearchBox';
 import ErrorMessage from '../ErrorMessage/ErrorMessage';
 import Loader from '../Loader /Loader';
 import NoContent from '../NoContent/NoContent';
+import { useDebouncedCallback } from 'use-debounce';
 
 export default function App() {
   const [page, setPage] = useState(1);
@@ -21,13 +22,18 @@ export default function App() {
     placeholderData: keepPreviousData,
   });
 
+  const handleChange = useDebouncedCallback((search: string) => {
+    setSearch(search);
+    setPage(1);
+  }, 300);
+
   const hasData = isSuccess && data.notes.length > 0;
   const isNoContent = isSuccess && data.notes.length === 0;
   const isPaginated = isSuccess && data.totalPages > 1;
   return (
     <div className={css.app}>
       <header className={css.toolbar}>
-        <SearchBox search={search} setSearch={setSearch} />
+        <SearchBox search={search} setSearch={handleChange} />
         {isPaginated && (
           <Pagination
             totalPages={data.totalPages}
